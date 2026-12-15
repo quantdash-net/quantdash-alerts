@@ -1,0 +1,18 @@
+{
+  "scope": "watchlist",
+  "symbols": [
+    "600000.SH",
+    "000001.SZ"
+  ],
+  "channels": [],
+  "poll_seconds": 15,
+  "max_quote_age_seconds": 60,
+  "window_minutes": 3,
+  "rise_pct": 2,
+  "fall_pct": 2,
+  "volume_ratio": 3,
+  "min_baseline_volume": 100,
+  "cooldown_seconds": 300,
+  "targets": {},
+  "closed_dates": []
+}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantdash-alerts"
+version = "0.1.0"
+description = "Self-hosted A-share market alerts powered by QuantDash"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+
+[project.optional-dependencies]
+live = ["quantdash==0.1.0"]
+
+[project.scripts]
+quantdash-alerts = "quantdash_alerts.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["quantdash_alerts*"]
