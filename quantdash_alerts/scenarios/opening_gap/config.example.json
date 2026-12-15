@@ -1,0 +1,41 @@
+{
+  "markets": {
+    "CN": {
+      "symbols": [
+        "600000.SH"
+      ]
+    },
+    "HK": {
+      "symbols": [
+        "00700.HK"
+      ],
+      "currencies": {
+        "00700.HK": "HKD"
+      }
+    },
+    "US": {
+      "symbols": [
+        "AAPL.US"
+      ]
+    }
+  },
+  "channels": [],
+  "poll_seconds": 15,
+  "rule": {
+    "references": {
+      "600000.SH": {
+        "target_session_date": "2026-06-30",
+        "previous_close": 95
+      },
+      "00700.HK": {
+        "target_session_date": "2026-06-30",
+        "previous_close": 95
+      },
+      "AAPL.US": {
+        "target_session_date": "2026-06-30",
+        "previous_close": 95
+      }
+    },
+    "gap_pct": 2
+  }
+}

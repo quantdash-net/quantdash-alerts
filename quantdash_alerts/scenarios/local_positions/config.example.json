@@ -1,0 +1,46 @@
+{
+  "markets": {
+    "CN": {
+      "symbols": [
+        "600000.SH"
+      ]
+    },
+    "HK": {
+      "symbols": [
+        "00700.HK"
+      ],
+      "currencies": {
+        "00700.HK": "HKD"
+      }
+    },
+    "US": {
+      "symbols": [
+        "AAPL.US"
+      ]
+    }
+  },
+  "channels": [],
+  "poll_seconds": 15,
+  "rule": {
+    "positions": {
+      "600000.SH": {
+        "quantity": 100,
+        "unit_cost": 100,
+        "loss_pct": 2.5,
+        "gain_pct": 4
+      },
+      "00700.HK": {
+        "quantity": 100,
+        "unit_cost": 100,
+        "loss_pct": 2.5,
+        "gain_pct": 4
+      },
+      "AAPL.US": {
+        "quantity": 100,
+        "unit_cost": 100,
+        "loss_pct": 2.5,
+        "gain_pct": 4
+      }
+    }
+  }
+}

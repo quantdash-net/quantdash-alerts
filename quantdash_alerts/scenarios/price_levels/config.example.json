@@ -1,0 +1,40 @@
+{
+  "markets": {
+    "CN": {
+      "symbols": [
+        "600000.SH"
+      ]
+    },
+    "HK": {
+      "symbols": [
+        "00700.HK"
+      ],
+      "currencies": {
+        "00700.HK": "HKD"
+      }
+    },
+    "US": {
+      "symbols": [
+        "AAPL.US"
+      ]
+    }
+  },
+  "channels": [],
+  "poll_seconds": 15,
+  "rule": {
+    "targets": {
+      "600000.SH": {
+        "buy_watch_at_or_below": 98,
+        "sell_watch_at_or_above": 105
+      },
+      "00700.HK": {
+        "buy_watch_at_or_below": 98,
+        "sell_watch_at_or_above": 105
+      },
+      "AAPL.US": {
+        "buy_watch_at_or_below": 98,
+        "sell_watch_at_or_above": 105
+      }
+    }
+  }
+}

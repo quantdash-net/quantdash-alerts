@@ -1,0 +1,27 @@
+{
+  "markets": {
+    "CN": {
+      "symbols": [
+        "600000.SH"
+      ]
+    },
+    "HK": {
+      "symbols": [
+        "00700.HK"
+      ],
+      "currencies": {
+        "00700.HK": "HKD"
+      }
+    },
+    "US": {
+      "symbols": [
+        "AAPL.US"
+      ]
+    }
+  },
+  "channels": [],
+  "poll_seconds": 15,
+  "rule": {
+    "consecutive_polls": 3
+  }
+}
