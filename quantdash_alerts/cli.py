@@ -116,6 +116,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="quantdash-alerts", description="QuantDash A 股盘中异动提醒")
     sub = parser.add_subparsers(required=True, dest="action")
     sub.add_parser("demo", help="离线演示，不调用任何外部接口")
+    wizard = sub.add_parser("setup", help="A 股、港股、美股单股到价提醒向导")
+    wizard.add_argument("--preview", action="store_true", help="只预览模拟提醒；不读取密钥、不联网")
     notify = sub.add_parser("test", help="发送一条测试通知，不消耗行情 API 调用")
     notify.add_argument("channel", choices=CHANNELS)
     monitor = sub.add_parser("run", help="运行盘中监控")
@@ -130,6 +132,12 @@ def main(argv=None):
     try:
         if args.action == "demo":
             return demo()
+        if args.action == "setup":
+            from .setup import setup
+            try:
+                return setup(preview_only=args.preview)
+            except EOFError:
+                raise ValueError("输入已结束，未启动监控。") from None
         if args.action == "test":
             return 0 if deliver([make_notifier(args.channel)], "QuantDash｜测试通知", "这是一条接入测试，不含行情。") else 1
         config = Config.from_file(args.config)

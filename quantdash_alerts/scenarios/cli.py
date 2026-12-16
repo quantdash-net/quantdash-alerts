@@ -66,14 +66,22 @@ def demo(project):
     return 0 if all_notices else 1
 
 
-def monitor(project, cfg, send=False, once=False, source=None, clock=now_utc, sleep=sleeper.sleep):
+def monitor(project, cfg, send=False, once=False, source=None, clock=now_utc, sleep=sleeper.sleep,
+            notifiers=None, status=False):
     sessions = Sessions(load_rule(project), cfg)
     if send and not cfg.channels:
         raise ValueError("发送前须在 channels 里明确选择通知目的地")
-    channels = tuple(make_notifier(ch) for ch in cfg.channels) if send else ()
+    channels = (tuple(notifiers) if notifiers is not None else tuple(make_notifier(ch) for ch in cfg.channels)) if send else ()
     source = source or sdk_client()
     failures = {}
     next_poll = {}
+    last_status = {}
+
+    def report(name, state):
+        if status and last_status.get(name) != state:
+            print(f"{name}：{state}", flush=True)
+            last_status[name] = state
+
     while True:
         any_active = False
         notices = []
@@ -81,6 +89,7 @@ def monitor(project, cfg, send=False, once=False, source=None, clock=now_utc, sl
         for name, market in cfg.markets.items():
             now = clock()
             if market.session(now) is None:
+                report(name, "不在配置的交易时段；暂不请求行情。")
                 sessions.evaluate(market, now, ())
                 failures.pop(name, None)
                 next_poll.pop(name, None)
@@ -100,9 +109,14 @@ def monitor(project, cfg, send=False, once=False, source=None, clock=now_utc, sl
                 failures[name] = min(5, failures.get(name, 0) + 1)
                 next_poll[name] = now.timestamp() + min(300, cfg.poll * 2 ** failures[name])
             received = clock()
-            if once and not error:
+            if (once or status) and not error:
                 count = len(fresh_quotes(market, rows, received, cfg.max_age))
-                print(f"{name} 本轮新鲜行情：{count} 只（一次轮询不足以验证窗口规则）")
+                if once:
+                    print(f"{name} 本轮新鲜行情：{count} 只（一次轮询不足以验证窗口规则）")
+                report(name, "已收到新鲜行情，等待符合规则的穿越。" if count else
+                       "未收到可核验的新鲜行情；本轮不会触发到价提醒。")
+            elif error:
+                report(name, "行情请求失败，稍后再试；本轮不触发到价提醒。")
             notices.extend(sessions.evaluate(market, received, rows, error))
         if not any_active and once:
             print("当前不在配置的市场时段，没有请求行情。")
