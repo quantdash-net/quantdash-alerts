@@ -4,6 +4,17 @@
 
 现在还可以按[场景目录](PROJECTS.md)单独运行 A／港／美市场异动、买卖观察价、本地持仓阈值、开盘跳空、自选快报和行情异常／恢复提醒。原 A 股入口保持不变。
 
+## 新手入口：不用手改配置文件
+
+在仓库目录的**本机交互式终端**运行：
+
+```bash
+python -m quantdash_alerts setup --preview
+python -m quantdash_alerts setup
+```
+
+第一条只预览，不联网、不读密钥。第二条会先预览；只有你确认才发送一条不含行情的测试，等你亲眼确认收到并同意后才在当前终端监控。选择一个市场、股票、方向、价格和渠道即可，不写配置、不开后台、不下单。个人微信、飞书、企业微信、Telegram 的授权步骤和 [可以复制给任意 AI 的部署指令](AI-DEPLOY.md) 都在 [新手部署指南](AI-DEPLOY.md)。
+
 ## 30 秒离线试用
 
 需要 Python 3.9 或以上。离线演示不用安装依赖、申请 API Key，也不会发消息。
@@ -26,7 +37,7 @@ python -m quantdash_alerts demo
 
 | 配置值 | 消息发到哪里 | 要设置的环境变量 |
 | --- | --- | --- |
-| `weixin` | 个人微信中的 [Server酱 Turbo 微信服务号](https://sct.ftqq.com/docs/getting-started/channels/)。需关注服务号并绑定账号；使用以 SCT 开头的 SendKey。不能投递到个人微信好友或微信群。免费额度较低，以[官方额度说明](https://sct.ftqq.com/docs/getting-started/faq/)为准。 | `SERVERCHAN_SEND_KEY` |
+| `weixin` | 个人微信中的 [Server酱 Turbo 微信服务号](https://sct.ftqq.com/docs/getting-started/channels/)。需关注服务号并绑定账号；使用以 SCT 开头的专用 AppKey（优先）或普通 SendKey。不能投递到个人微信好友或微信群。免费额度较低，以[官方额度说明](https://sct.ftqq.com/docs/getting-started/faq/)为准。 | `SERVERCHAN_SEND_KEY` |
 | `wecom` | [企业微信群自定义消息推送](https://cloud.tencent.com/document/product/1759/128391) | `WECOM_WEBHOOK_URL` |
 | `feishu` | [飞书群自定义机器人](https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot?lang=zh-CN)。可启用签名保护；如果开启关键词校验，可用 `QuantDash`。 | `FEISHU_WEBHOOK_URL`、可选 `FEISHU_SIGNING_SECRET` |
 | `telegram` | [Telegram Bot](https://core.telegram.org/bots/api#sendmessage) 的私聊、群组或频道。私聊先打开机器人发送 /start；群组先加机器人，频道需给机器人发帖权限。部署环境须能访问 Telegram API。 | `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID` |

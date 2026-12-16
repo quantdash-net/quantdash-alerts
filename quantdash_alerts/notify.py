@@ -72,7 +72,7 @@ def webhook(url, host, path_pattern, env_key):
 
 
 def weixin_url(key):
-    if re.fullmatch(r"SCT[A-Za-z0-9]+", key):
+    if re.fullmatch(r"SCT(?:[A-Za-z0-9]+|[0-9]+TA-[A-Za-z0-9_-]+)", key):
         return f"https://sctapi.ftqq.com/{key}.send"
     raise ValueError("SERVERCHAN_SEND_KEY 格式无效；仅支持 Server酱 Turbo")
 
@@ -84,6 +84,10 @@ def _code(value):
 class Notifier:
     def __init__(self, name, endpoint, secret="", chat_id="", post=post_json):
         self.name, self._endpoint, self._secret, self._chat_id, self._post = name, endpoint, secret, chat_id, post
+
+    def send_once(self, title, body):
+        """One provider request; do not retry ambiguous delivery."""
+        self._send(title, body)
 
     def send(self, title, body):
         for attempt in range(2):

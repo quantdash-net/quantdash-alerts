@@ -31,7 +31,7 @@ def publish(notices, notifiers):
         lines = [n.line for n in notices[:8]]
         if len(notices) > 8:
             lines.append(f"另外 {len(notices) - 8} 条见本机运行日志")
-        text = "\n".join(lines).encode("utf-8")[:1800].decode("utf-8", errors="ignore")
+        text = "\n".join(["QuantDash 行情提醒", *lines]).encode("utf-8")[:1800].decode("utf-8", errors="ignore")
         return deliver(notifiers, title, text)
     return True
 
@@ -95,12 +95,13 @@ class SourceFailure(Exception):
     pass
 
 
-def sdk_client():
-    if not os.environ.get("QUANTDASH_API_KEY", "").strip():
+def sdk_client(api_key=None):
+    secret = (os.environ.get("QUANTDASH_API_KEY", "") if api_key is None else api_key).strip()
+    if not secret:
         raise ValueError("本环境未配置 QUANTDASH_API_KEY")
     try:
         from quantdash import QuantDash
-        return QuantDash()
+        return QuantDash(api_key=secret)
     except ImportError:
         raise ValueError("请先安装 requirements.txt 中的官方 QuantDash SDK") from None
     except Exception:
