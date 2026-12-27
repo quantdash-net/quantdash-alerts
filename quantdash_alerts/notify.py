@@ -44,7 +44,9 @@ def post_json(url, payload):
     except HTTPError as exc:
         status = exc.code
         retry = _wait(exc.headers.get("Retry-After")) if status == 429 else 1 if 500 <= status < 600 else None
-        exc.close()
+        # Python 3.9 leaves the file wrapper uninitialized for a bodyless HTTPError.
+        if exc.fp is not None:
+            exc.close()
         raise DeliveryError(f"HTTP {status}", retry) from None
     except (URLError, OSError):
         raise DeliveryError("网络连接失败", 1) from None
