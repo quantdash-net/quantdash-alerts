@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timedelta
 import logging
 import os
+import sys
 import time
 
 from .config import CHANNELS, Config
@@ -12,6 +13,14 @@ from .notify import alert_message, deliver, make_notifier
 
 class SourceError(Exception):
     pass
+
+
+class _AlertsParser(argparse.ArgumentParser):
+    def error(self, message):
+        # A misplaced webhook or key must not be echoed to a scheduled task's log.
+        if self.prog.endswith(" recap") or getattr(self, "_redact_recap", False):
+            message = "复盘参数无效，请查看 recap --help。凭据仅通过环境变量提供。"
+        super().error(message)
 
 
 class SDKSource:
@@ -113,13 +122,19 @@ def demo():
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="quantdash-alerts", description="QuantDash A 股盘中异动提醒")
+    parser = _AlertsParser(prog="quantdash-alerts", description="QuantDash A 股盘中异动提醒")
+    parser._redact_recap = "recap" in (sys.argv[1:] if argv is None else argv)
     sub = parser.add_subparsers(required=True, dest="action")
     sub.add_parser("demo", help="离线演示，不调用任何外部接口")
     wizard = sub.add_parser("setup", help="A 股、港股、美股单股到价提醒向导")
     wizard.add_argument("--preview", action="store_true", help="只预览模拟提醒；不读取密钥、不联网")
     notify = sub.add_parser("test", help="发送一条测试通知，不消耗行情 API 调用")
     notify.add_argument("channel", choices=CHANNELS)
+    recap = sub.add_parser("recap", allow_abbrev=False, help="预览或定时推送正式复盘摘要，明确加 --send 才发送")
+    recap.add_argument("--dir", required=True, help="market-report 正式 Markdown 所在的本机目录")
+    recap.add_argument("--channel", required=True, choices=("weixin", "wecom", "feishu"))
+    recap.add_argument("--at", metavar="HH:MM", help="保持前台运行，周一至周五北京时间 15:10 至 23:59，默认只检查一次")
+    recap.add_argument("--send", action="store_true", help="通过选定渠道尝试发送一次，默认仅本机预览")
     monitor = sub.add_parser("run", help="运行盘中监控")
     monitor.add_argument("--config", default="config.json", help="非密钥 JSON 配置路径")
     monitor.add_argument("--dry-run", action="store_true", help="查询真实行情，但仅记录日志，不发送通知")
@@ -140,6 +155,11 @@ def main(argv=None):
                 raise ValueError("输入已结束，未启动监控。") from None
         if args.action == "test":
             return 0 if deliver([make_notifier(args.channel)], "QuantDash｜测试通知", "这是一条接入测试，不含行情。") else 1
+        if args.action == "recap":
+            from .recap import run_recap, schedule
+            if args.at is not None:
+                return schedule(args.dir, args.channel, args.at, send=args.send)
+            return run_recap(args.dir, args.channel, send=args.send)
         config = Config.from_file(args.config)
         if not args.dry_run and not config.channels:
             raise ValueError("请在 channels 选择通知渠道，或加 --dry-run 只看日志")
